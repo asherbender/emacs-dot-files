@@ -104,6 +104,29 @@ to be highly flexible, extendable and modular. [[[https://github.com/minad/verti
   )
 #+END_SRC
 
+*** Sort candidates by frequency
+
+#+BEGIN_QUOTE
+=prescient.el= provides simple but effective sorting and filtering for Emacs.
+It sorts candidates based on frequency (most used) and recency. We configure it
+here to integrate with Vertico for sorting, while leaving filtering to Orderless.
+#+END_QUOTE
+
+#+BEGIN_SRC emacs-lisp
+  (use-package prescient
+    :ensure t
+    :config
+    (prescient-persist-mode 1))
+
+  (use-package vertico-prescient
+    :ensure t
+    :after vertico
+    :custom
+    (vertico-prescient-enable-filtering nil)
+    :config
+    (vertico-prescient-mode 1))
+#+END_SRC
+
 *** Annotate minibuffer completions
 
 #+BEGIN_QUOTE
@@ -160,5 +183,11 @@ target around point. [[[https://github.com/oantolin/embark][source]]]
     :bind
     (("C-." . embark-act)
      ("M-." . embark-dwim))
+  )
+#+END_SRC
+
+#+BEGIN_SRC emacs-lisp
+  (use-package embark-consult
+    :ensure t
   )
 #+END_SRC
