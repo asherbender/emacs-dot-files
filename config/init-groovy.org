@@ -1,0 +1,13 @@
+* Groovy and Nextflow
+:PROPERTIES:
+:CUSTOM_ID: groovy
+:END:
+
+Support for Groovy and Nextflow pipelines.
+
+#+begin_src emacs-lisp
+(use-package groovy-mode
+  :ensure t
+  :mode ("\\.groovy\\'" "\\.gradle\\'" "\\.nf\\'")
+  :hook (groovy-mode . eglot-ensure))
+#+end_src
