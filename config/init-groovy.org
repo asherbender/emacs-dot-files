@@ -3,11 +3,36 @@
 :CUSTOM_ID: groovy
 :END:
 
-Support for Groovy and Nextflow pipelines.
+Support for Groovy and Nextflow pipelines. semantic highlighting is provided by
+`eglot` via the [[https://github.com/GroovyLanguageServer/groovy-language-server][Groovy Language Server.]]
+
+To use the language server, it must first be built locally. You can do this by
+running the following commands:
+
+#+begin_src shell :tangle no
+  mkdir -p ~/.local/share
+  git clone https://github.com/GroovyLanguageServer/groovy-language-server.git ~/.local/share/groovy-language-server
+  cd ~/.local/share/groovy-language-server
+  ./gradlew build
+#+end_src
+
+Once built, the Emacs configuration below will automatically start the Java
+process when a Groovy file is opened:
 
 #+begin_src emacs-lisp
 (use-package groovy-mode
   :ensure t
-  :mode ("\\.groovy\\'" "\\.gradle\\'" "\\.nf\\'")
-  :hook (groovy-mode . eglot-ensure))
+  :mode (("\\.groovy\\'" . groovy-mode)
+         ("\\.gradle\\'" . groovy-mode)
+         ("\\.nf\\'"     . groovy-mode)
+         ("nextflow\\.config\\'" . groovy-mode))
+  :hook ((groovy-mode . eglot-ensure)
+         (groovy-mode . (lambda ()
+                          (setq-local paragraph-start (concat "^[ \t]*\\(//+\\|\\**\\)[ \t]*$\\|" paragraph-start))
+                          (setq-local paragraph-separate (concat "^[ \t]*\\(//+\\|\\**\\)[ \t]*$\\|" paragraph-separate))
+                          (setq-local adaptive-fill-regexp "[ \t]*\\(//+\\|\\**\\)[ \t]*"))))
+  :config
+  (with-eval-after-load 'eglot
+    (add-to-list 'eglot-server-programs
+                 `(groovy-mode . ("java" "-jar" ,(expand-file-name "~/.local/share/groovy-language-server/build/libs/groovy-language-server-all.jar"))))))
 #+end_src

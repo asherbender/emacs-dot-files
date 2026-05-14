@@ -57,6 +57,7 @@ rules are applied:
 
 #+BEGIN_SRC emacs-lisp
 (use-package eglot
-  :ensure t
+  ;; Use the built-in version of Eglot for Emacs 29+ to avoid jsonrpc conflicts
+  :ensure nil
 )
 #+END_SRC
