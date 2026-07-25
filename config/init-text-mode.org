@@ -12,7 +12,8 @@ Configure universal behaviour for text modes
      (auto-fill-mode 1)
 
      ;; Load Flyspell for text-mode environments.
-     (flyspell-mode 1)
+     (when ispell-program-name
+       (flyspell-mode 1))
    )
 )
 #+END_SRC

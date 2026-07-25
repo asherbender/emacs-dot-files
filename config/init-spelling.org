@@ -7,7 +7,9 @@
 
 Set spelling program.
 #+BEGIN_SRC emacs-lisp
-(setq ispell-program-name (executable-find "aspell"))
+(setq ispell-program-name (or (executable-find "aspell")
+                             (executable-find "hunspell")
+                             (executable-find "ispell")))
 #+END_SRC
 
 Ensure the ispell process starts in your home directory.
@@ -74,8 +76,11 @@ it difficult to modify the behaviour of ispell-word in an elegant way
   (progn
     (setq flyspell-issue-message-flag nil
           flyspell-issue-welcome-flag nil)
-    (add-hook 'text-mode-hook 'flyspell-mode)
-    (add-hook 'prog-mode-hook 'flyspell-prog-mode)
+    (if ispell-program-name
+        (progn
+          (add-hook 'text-mode-hook 'flyspell-mode)
+          (add-hook 'prog-mode-hook 'flyspell-prog-mode))
+      (message "No spell checker found. Flyspell mode disabled."))
   )
 
   ;; Execute code after package is loaded.

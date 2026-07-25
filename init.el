@@ -118,6 +118,17 @@
   (message "Configuration reloaded successfully!")
 )
 
+;; Add a post-tangle hook to ensure generated .el files contain a
+;; lexical-binding cookie. This prevents warnings on Emacs 32+.
+(add-hook 'org-babel-post-tangle-hook
+          (lambda ()
+            (when (and buffer-file-name (string-suffix-p ".el" buffer-file-name))
+              (save-excursion
+                (goto-char (point-min))
+                (unless (looking-at ";; -\\*- lexical-binding: t; -\\*-")
+                  (insert ";; -*- lexical-binding: t; -*-\n")
+                  (save-buffer))))))
+
 ;; Load the configuration.
 (require 'org)
 (org-babel-load-file (concat user-emacs-directory "README.org"))
