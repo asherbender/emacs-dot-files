@@ -174,6 +174,6 @@ incomplete command (a prefix) in a popup.
     :ensure t
     :commands (which-key-mode)
     :init
-    (which-key-mode)
+    (add-hook 'first-input-hook #'which-key-mode)
   )
 #+END_SRC

@@ -145,3 +145,28 @@
 ;; Turn off debugging after initialisation.
 (setq debug-on-error nil)
 (setq debug-on-quit nil)
+
+;; Define a "First Input" hook to lazy-load packages.
+;; Any heavy mode/package can be registered here to avoid delaying Emacs startup.
+(defvar first-input-hook nil
+  "Hook run once when the user first interacts with Emacs.")
+
+(defun run-first-input-hook-h ()
+  "Run `first-input-hook` and clean up the triggers."
+  (let ((inhibit-read-only t))
+    (run-hooks 'first-input-hook)
+    ;; Clean up after ourselves so this only runs once
+    (remove-hook 'pre-command-hook #'run-first-input-hook-h)
+    (remove-hook 'focus-out-hook #'run-first-input-hook-h)
+    (remove-hook 'mouse-leave-buffer-hook #'run-first-input-hook-h)))
+
+(add-hook 'pre-command-hook #'run-first-input-hook-h)
+(add-hook 'focus-out-hook #'run-first-input-hook-h)
+(add-hook 'mouse-leave-buffer-hook #'run-first-input-hook-h)
+
+;; Restore the file-name-handler-alist and load-suffixes that we disabled
+;; in early-init.el to speed up startup.
+(add-hook 'emacs-startup-hook
+          (lambda ()
+            (setq file-name-handler-alist my-saved-file-name-handler-alist
+                  load-suffixes default-load-suffixes)))
