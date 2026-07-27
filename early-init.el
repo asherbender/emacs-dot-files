@@ -55,3 +55,23 @@
 ;;
 (setq package-enable-at-startup nil)
 (setq package-quickstart nil)
+
+;; Define directories early (so they are active before any files are tangled/written)
+(defvar user-emacs-auto-directory (expand-file-name "auto/" user-emacs-directory))
+(defvar user-emacs-auto-backup (expand-file-name "backup/" user-emacs-auto-directory))
+(defvar user-emacs-auto-save (expand-file-name "auto-save/" user-emacs-auto-directory))
+
+;; Ensure the directories exist
+(unless (file-directory-p user-emacs-auto-backup)
+  (make-directory user-emacs-auto-backup t))
+(unless (file-directory-p user-emacs-auto-save)
+  (make-directory user-emacs-auto-save t))
+
+;; Route ALL backups (using ".*" to match any file path recursively) to our backup folder
+(setq backup-directory-alist `((".*" . ,user-emacs-auto-backup)))
+
+;; Route ALL auto-saves recursively to our auto-save folder
+(setq auto-save-file-name-transforms `((".*" ,user-emacs-auto-save t)))
+
+;; Consolidate the auto-save-list file index into the auto-save directory
+(setq auto-save-list-file-prefix (expand-file-name ".saves-" user-emacs-auto-save))
