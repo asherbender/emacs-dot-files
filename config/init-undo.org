@@ -22,7 +22,7 @@ Save undo history with =undo-fu-session=:
     :ensure t
     :init
     ;; Create the undo history directory if it doesn't exist.
-    (let ((undo-dir (expand-file-name (file-name-as-directory "auto/undo-history")
+    (let ((undo-dir (expand-file-name (file-name-as-directory "undo-history")
                                       user-emacs-auto-directory)))
       (unless (file-directory-p undo-dir)
         (make-directory undo-dir t))
@@ -37,7 +37,8 @@ Save undo history with =undo-fu-session=:
       (setq undo-fu-session-file-limit nil)
 
       ;; Save undo histories in 'auto' subdirectory.
-      (setq undo-fu-session-directory (expand-file-name "auto/undo-history" user-emacs-directory))
+      (setq undo-fu-session-directory (expand-file-name (file-name-as-directory "undo-history")
+                                                        user-emacs-auto-directory))
 
       ;; Ignore the following files when saving undo histories.
       (setq undo-fu-session-incompatible-files
