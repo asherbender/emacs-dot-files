@@ -1,0 +1,225 @@
+* macOS Configurations
+
+This file contains configuration settings specifically optimized for running
+Emacs on macOS (Darwin).
+
+** Build Instructions
+
+1. Set up local MacOS build script repository:
+   #+BEGIN_SRC bash
+     git clone https://github.com/jimeh/build-emacs-for-macos.git
+     cd ~/Code/external/build-emacs-for-macos
+   #+END_SRC
+2. Enter the Nix development shell:
+   #+BEGIN_SRC bash
+     nix --extra-experimental-features "nix-command flakes" develop
+     make bootstrap
+   #+END_SRC
+3. Run the compiler:
+   #+BEGIN_SRC bash
+     ./build-emacs-for-macos -j 12 emacs-31.1
+     exit
+   #+END_SRC
+4. Install the build and reload the Dock:
+   #+BEGIN_SRC bash
+     cd builds
+     tar -xjf Emacs.2026-08-24.a360712.emacs-31-1.macOS-11.arm64.tbz
+     rm -rf /Applications/Emacs.app
+     mv Emacs.app /Applications/Emacs.app
+     killall Dock
+   #+END_SRC
+
+*** Dock "New Session" Patch
+
+To enable the custom right-click Dock menu item **"New Session"** (which opens a
+completely independent Emacs process via ~open -n~), Emacs must be compiled from
+source using the patch file stored in this repository:
+
+- Patch Path: =~/.emacs.d/patches/emacs-31-new-session.patch=
+
+Run the compiler pointing to the custom patch:
+#+BEGIN_SRC bash
+  ./build-emacs-for-macos -p ~/.emacs.d/patches/emacs-31-new-session.patch -j 12 emacs-31.1
+#+END_SRC
+
+
+** Key bindings and Modifiers
+
+The default macOS modifier keys map `Command` to `Super` and `Option` to
+`Meta`. A popular minimal configuration maps `Command` to `Meta` (putting the
+primary Emacs modifier next to the spacebar) while binding the `Right Command`
+to `Super`. It also restores `M-h` to hide Emacs and `M-\`` to cycle frames.
+
+#+BEGIN_SRC emacs-lisp
+  (when (eq system-type 'darwin)
+    ;; Map Left Command to Meta, Right Command to Super
+    ;; (setq mac-command-modifier 'meta)
+    ;; (setq mac-right-command-modifier 'super)
+    ;; Keep Left Option for native symbols, map Right Option to Alt
+    ;; (setq mac-option-modifier nil)
+    ;; (setq mac-right-option-modifier 'alt)
+
+    ;; Restore macOS shortcuts for hiding app and cycling frames
+    ;; (keymap-set global-map "M-h" 'ns-do-hide-emacs)
+    ;; (keymap-set global-map "M-`" 'other-frame)
+
+    ;; Prevent collision with "Quit"
+    (global-unset-key (kbd "s-q"))
+
+    ;; Native macOS fullscreen shortcut (Ctrl-Cmd-F)
+    (global-set-key (kbd "C-s-f") 'toggle-frame-fullscreen))
+#+END_SRC
+
+** macOS Native Focus & Cursor Tweaks
+
+In macOS GUI mode, disabling the menu bar globally can cause window focus and
+activation issues where clicked Emacs frames do not gain focus. We force the
+menu bar to stay active on macOS GUI frames to fix this, and disable the
+blinking cursor to prevent Retina display stutters or freezes.
+
+#+BEGIN_SRC emacs-lisp
+  (when (and (eq system-type 'darwin) (display-graphic-p))
+    ;; Force the menu bar to remain enabled to prevent frame focus & click issues
+    (setq-default default-frame-alist (assoc-delete-all 'menu-bar-lines default-frame-alist))
+    (add-to-list 'default-frame-alist '(menu-bar-lines . 1))
+
+    ;; Turn off cursor blinking (prevents micro-stutters and random freezes on
+    ;; Retina Cocoa builds)
+    (blink-cursor-mode -1))
+#+END_SRC
+
+** User Experience (UX) Enhancements
+
+Enable valuable UX functionalities recommended for a minimal macOS setup,
+including smooth scrolling and decluttering the mode line:
+
+#+BEGIN_SRC emacs-lisp
+  (when (eq system-type 'darwin)
+    ;; Enable smooth scrolling for inline images and smooth pixel-by-pixel
+    ;; scrolling
+    (pixel-scroll-precision-mode t)
+
+    ;; Hide minor modes in the modeline to save real-estate
+    (setq mode-line-collapse-minor-modes t))
+#+END_SRC
+
+** Shell Environment & Path Synchronisation
+
+GUI applications on macOS do not inherit your shell environment variables (like
+`$PATH`). This causes Emacs to miss tools installed via Homebrew (located in
+`/opt/homebrew/bin`). We can install and configure the popular
+`exec-path-from-shell` package:
+
+#+BEGIN_SRC emacs-lisp
+(use-package exec-path-from-shell
+  :ensure t
+  :if (memq window-system '(mac ns))
+  :config
+  ;; Advanced speed optimization: caching exec-path-from-shell
+  ;; Running a subshell on startup takes 100-400ms. We cache the output to a file
+  ;; and only run the shell if the cache doesn't exist. Delete ~/.emacs.d/.exec-path-cache to refresh.
+  (let ((cache-file (expand-file-name ".exec-path-cache" user-emacs-directory))
+        (success nil))
+    ;; Ensure cache file exists and is not empty before reading
+    (when (and (file-exists-p cache-file)
+               (> (file-attribute-size (file-attributes cache-file)) 0))
+      (condition-case nil
+          (with-temp-buffer
+            (insert-file-contents cache-file)
+            (let ((env-vars (read (current-buffer))))
+              (dolist (var env-vars)
+                (setenv (car var) (cdr var))
+                (when (string= (car var) "PATH")
+                  (setq exec-path (split-string (cdr var) path-separator))))
+              (setq success t)))
+        (error nil)))
+    (unless success
+      ;; Cache miss or corruption: run it and save to cache
+      (exec-path-from-shell-initialize)
+      (with-temp-file cache-file
+        (prin1 (list (cons "PATH" (getenv "PATH"))
+                     (cons "MANPATH" (getenv "MANPATH")))
+               (current-buffer))))))
+#+END_SRC
+
+** File System (Move to Trash)
+
+Instead of permanently deleting files when deleting them in Dired or via
+buffers, integrate with macOS's native system Trash:
+
+#+BEGIN_SRC emacs-lisp
+(when (eq system-type 'darwin)
+  (setq delete-by-moving-to-trash t)
+  (setq trash-directory nil))
+#+END_SRC
+
+** Font Rendering & Aesthetics
+
+Enable thin-stroke font rendering (which makes fonts look incredibly crisp on
+Retina displays) and configure a native macOS monospace font like **SF Mono** or
+**Menlo**:
+
+#+BEGIN_SRC emacs-lisp
+(when (eq system-type 'darwin)
+  ;; Retina-optimised font rendering
+  (setq ns-use-thin-stroke-font t)
+
+  ;; Configure native font if available
+  (cond
+   ((member "SF Mono" (font-family-list))
+    (set-frame-font "SF Mono-13" nil t))
+   ((member "Menlo" (font-family-list))
+    (set-frame-font "Menlo-13" nil t))))
+#+END_SRC
+
+** Modern Transparent Titlebar
+
+Give GUI Emacs a modern, seamless window style where the titlebar matches your
+editor's theme background:
+
+#+BEGIN_SRC emacs-lisp
+(when (eq system-type 'darwin)
+  (add-to-list 'default-frame-alist '(ns-transparent-titlebar . t))
+  (add-to-list 'default-frame-alist '(ns-appearance . 'dark))
+
+  ;; Fix Emacs 31+ frame-creation deadlocks on modern macOS
+  (setq ns-use-proxy-icon nil)
+  (setq ns-use-native-fullscreen nil)
+
+  ;; Prevent close-button deadlock by hiding the primary server session
+  ;; or cleanly killing any secondary standalone sessions.
+  (defun my/safe-delete-frame (event)
+    (interactive "e")
+    (if (> (length (visible-frame-list)) 1)
+        (handle-delete-frame event)
+      (if (and (featurep 'server) (boundp 'server-process) server-process)
+          (ns-do-hide-emacs)
+        (save-buffers-kill-emacs))))
+  (define-key special-event-map [delete-frame] #'my/safe-delete-frame))
+#+END_SRC
+
+** Subprocess Performance (PTY vs Pipe)
+
+On macOS, the default pseudo-terminal (PTY) buffer size is limited to 1024 bytes
+(compared to much larger buffers in Linux). This causes bottlenecking and
+slowdowns for high-throughput background processes like Magit status checks,
+grepping, and compiling.
+
+Address this by forcing Emacs to use pipes (which utilise 16KB-64KB buffers on
+macOS) specifically for high-throughput non-interactive processes, while keeping
+PTYs for interactive terminals (which need them for interrupt handling and
+interactive prompts).
+
+#+BEGIN_SRC emacs-lisp
+(when (eq system-type 'darwin)
+
+  ;; Speed up Magit by using pipes instead of PTYs for background git queries.
+  (setq magit-process-connection-type nil)
+
+  ;; Speed up compilation, grep, and ripgrep buffers by using pipes.
+  (defun ad-compilation-use-pipe (fn &rest args)
+    "Force compilation and grep processes to use pipes instead of PTYS on macOS."
+    (let ((process-connection-type nil))
+      (apply fn args)))
+  (advice-add 'compilation-start :around #'ad-compilation-use-pipe))
+#+END_SRC

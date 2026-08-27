@@ -177,3 +177,18 @@ incomplete command (a prefix) in a popup.
     (add-hook 'first-input-hook #'which-key-mode)
   )
 #+END_SRC
+
+** Emacs Server (for emacsclient)
+
+Start the Emacs server automatically on startup so that terminal-based
+~emacsclient~ can connect instantly to the running GUI session. Defer this by 1
+second to ensure it does not slow down Emacs's initial startup time.
+
+#+BEGIN_SRC emacs-lisp
+  (use-package server
+    :ensure nil
+    :defer 1
+    :config
+    (unless (server-running-p)
+      (server-start)))
+#+END_SRC

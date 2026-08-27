@@ -232,10 +232,6 @@
 ;;
 (setq-default scroll-conservatively 101)
 
-;; Delay idle redraws by 500ms to avoid constant, redundant redraw cycles during
-;; fast typing.
-(setq idle-update-delay 0.5)
-
 
 ;; -----------------------------------------------------------------------------
 ;; Processes, Compilation

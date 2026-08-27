@@ -1,3 +1,4 @@
+
 #+TITLE: Emacs configuration
 
 This [[https://github.com/asherbender/emacs-dot-files][repository]] simultaneously contains and documents my [[https://www.gnu.org/software/emacs/][GNU Emacs]]
@@ -26,6 +27,8 @@ The main aims and features of this configuration are:
 | [[config/init-repeat.org][Repeat]]       | Convenient way to repeat previous commands     |
 
 #+begin_src emacs-lisp :exports none
+  (when (eq system-type 'darwin)
+    (load-org-config "init-macos.org"))
   (load-org-config "init-general.org")
   (load-org-config "init-line-column.org")
   (load-org-config "init-global-map.org")
@@ -100,6 +103,10 @@ The main aims and features of this configuration are:
   (load-org-config "init-docker.org")
   (load-org-config "init-yaml.org")
 #+end_src
+
+** macOS
+
+| [[config/init-macos.org][macOS]] | macOS specific configurations and key bindings |
 
 ** Compiling Emacs from source
 
