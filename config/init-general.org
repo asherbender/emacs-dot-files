@@ -80,6 +80,12 @@ Inhibits the startup screen.
   (setq inhibit-startup-screen t)
 #+END_SRC
 
+Disable the audio and visual bell.
+
+#+BEGIN_SRC emacs-lisp
+  (setopt ring-bell-function #'ignore)
+#+END_SRC
+
 Disable the menu-bar in terminal frames while keeping it enabled in GUI frames
 (tool-bar and scroll-bar are disabled early in =early-init.el=).
 #+BEGIN_SRC emacs-lisp
