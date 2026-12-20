@@ -158,6 +158,10 @@ functions. [[[https://github.com/iyefrat/all-the-icons-completion][source]]]
 #+BEGIN_SRC emacs-lisp
   (use-package all-the-icons
     :ensure t
+    :config
+    (when (and (display-graphic-p)
+               (not (find-font (font-spec :name "all-the-icons"))))
+      (all-the-icons-install-fonts t))
   )
 
   (use-package all-the-icons-completion
