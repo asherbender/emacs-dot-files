@@ -25,11 +25,24 @@ and =consult-ripgrep= commands, and the line-based search command
     :ensure t
     :bind (("M-s"   . consult-line)
            ("C-x b" . consult-buffer)
+           ("C-c r" . consult-ripgrep)
+           ("M-g g" . consult-goto-line)
+           ("M-g i" . consult-imenu)
+           ("M-g f" . consult-flymake)
           )
     :hook (completion-list-mode . consult-preview-at-point-mode)
+    :init
+    ;; Use Consult to select xref locations with preview.
+    (setopt xref-show-xrefs-function #'consult-xref
+            xref-show-definitions-function #'consult-xref)
     :custom
     (consult-preview-key '("M-."))
     (consult-narrow-key "<")
+  )
+
+  (use-package wgrep
+    :ensure t
+    :defer t
   )
 #+END_SRC
 

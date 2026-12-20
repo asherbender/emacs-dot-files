@@ -95,5 +95,7 @@ Highlight uncommitted changes on the side of the window.
   (global-diff-hl-mode)
   (diff-hl-margin-mode)
   (diff-hl-flydiff-mode)
+  (add-hook 'magit-pre-refresh-hook #'diff-hl-magit-pre-refresh)
+  (add-hook 'magit-post-refresh-hook #'diff-hl-magit-post-refresh)
 )
 #+END_SRC
