@@ -48,7 +48,7 @@ rules are applied:
   :custom
   (treesit-auto-install 'prompt)
   :config
-  (treesit-auto-add-to-auto-mode-alist 'all)
+  (treesit-auto-add-to-auto-mode-alist)
   (global-treesit-auto-mode)
 )
 #+END_SRC
