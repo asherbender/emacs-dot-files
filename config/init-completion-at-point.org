@@ -94,6 +94,13 @@ lsp-mode, eglot, and Emacs' elisp-mode) provide. [[[https://github.com/jdtsmith/
     (kind-icon-blend-background nil)
     (kind-icon-blend-frac 0.08)
     :config
+    (defun svg-lib--image-no-double-scale (args)
+      "Prevent Emacs HiDPI `image-scaling-factor' from double-scaling `svg-lib' SVGs."
+      (if (plist-member (cdr args) :scale)
+          args
+        (append args '(:scale 1))))
+    (advice-add 'svg-lib--image :filter-args #'svg-lib--image-no-double-scale)
+
     (add-to-list 'corfu-margin-formatters #'kind-icon-margin-formatter)
     (setopt svg-lib-icons-dir (expand-file-name "svg-lib" user-emacs-cache-directory))
 
