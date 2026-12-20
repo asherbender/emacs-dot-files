@@ -5,17 +5,12 @@
 Allow arrow keys to navigate during isearch [[[http://ergoemacs.org/emacs/emacs_isearch_by_arrow_keys.html][source]]]
 
 #+BEGIN_SRC emacs-lisp
-(with-eval-after-load 'key-chord
-  (keymap-set isearch-mode-map "C-p"     #'isearch-repeat-backward)
-  (keymap-set isearch-mode-map "C-n"     #'isearch-repeat-forward)
-  (keymap-set isearch-mode-map "<up>"    #'isearch-ring-retreat)
-  (keymap-set isearch-mode-map "<down>"  #'isearch-ring-advance)
-  (keymap-set isearch-mode-map "<left>"  #'isearch-repeat-backward)
-  (keymap-set isearch-mode-map "<right>" #'isearch-repeat-forward)
-  (keymap-set minibuffer-local-isearch-map "<left>"  #'isearch-reverse-exit-minibuffer)
-  (keymap-set minibuffer-local-isearch-map "<right>" #'isearch-forward-exit-minibuffer)
-
-  (add-hook 'isearch-mode-hook (lambda () (key-chord-mode 1)))
-  (key-chord-define isearch-mode-map "jj" #'isearch-exit)
-)
+(keymap-set isearch-mode-map "C-p"     #'isearch-repeat-backward)
+(keymap-set isearch-mode-map "C-n"     #'isearch-repeat-forward)
+(keymap-set isearch-mode-map "<up>"    #'isearch-ring-retreat)
+(keymap-set isearch-mode-map "<down>"  #'isearch-ring-advance)
+(keymap-set isearch-mode-map "<left>"  #'isearch-repeat-backward)
+(keymap-set isearch-mode-map "<right>" #'isearch-repeat-forward)
+(keymap-set minibuffer-local-isearch-map "<left>"  #'isearch-reverse-exit-minibuffer)
+(keymap-set minibuffer-local-isearch-map "<right>" #'isearch-forward-exit-minibuffer)
 #+END_SRC
