@@ -2,14 +2,10 @@
 
 #+BEGIN_SRC emacs-lisp
 (use-package js
+  :ensure nil
   :mode ("\\.js\\'" . js-ts-mode)
   :hook ((js-mode . eglot-ensure)
          (js-ts-mode . eglot-ensure))
-  :config
-  ;; Eglot server configuration
-  (with-eval-after-load 'eglot
-    (add-to-list 'eglot-server-programs
-                 '((js-mode js-ts-mode) . ("typescript-language-server" "--stdio"))))
 )
 
 (use-package prettier

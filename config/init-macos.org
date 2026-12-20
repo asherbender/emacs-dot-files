@@ -64,10 +64,10 @@ to `Super`. It also restores `M-h` to hide Emacs and `M-\`` to cycle frames.
     ;; (keymap-set global-map "M-`" 'other-frame)
 
     ;; Prevent collision with "Quit"
-    (global-unset-key (kbd "s-q"))
+    (keymap-global-unset "s-q")
 
     ;; Native macOS fullscreen shortcut (Ctrl-Cmd-F)
-    (global-set-key (kbd "C-s-f") 'toggle-frame-fullscreen))
+    (keymap-global-set "C-s-f" #'toggle-frame-fullscreen))
 #+END_SRC
 
 ** macOS Native Focus & Cursor Tweaks
@@ -79,10 +79,6 @@ blinking cursor to prevent Retina display stutters or freezes.
 
 #+BEGIN_SRC emacs-lisp
   (when (and (eq system-type 'darwin) (display-graphic-p))
-    ;; Force the menu bar to remain enabled to prevent frame focus & click issues
-    (setq-default default-frame-alist (assoc-delete-all 'menu-bar-lines default-frame-alist))
-    (add-to-list 'default-frame-alist '(menu-bar-lines . 1))
-
     ;; Turn off cursor blinking (prevents micro-stutters and random freezes on
     ;; Retina Cocoa builds)
     (blink-cursor-mode -1))
@@ -95,10 +91,6 @@ including smooth scrolling and decluttering the mode line:
 
 #+BEGIN_SRC emacs-lisp
   (when (eq system-type 'darwin)
-    ;; Enable smooth scrolling for inline images and smooth pixel-by-pixel
-    ;; scrolling
-    (pixel-scroll-precision-mode t)
-
     ;; Hide minor modes in the modeline to save real-estate
     (setq mode-line-collapse-minor-modes t))
 #+END_SRC
@@ -117,8 +109,8 @@ GUI applications on macOS do not inherit your shell environment variables (like
   :config
   ;; Advanced speed optimization: caching exec-path-from-shell
   ;; Running a subshell on startup takes 100-400ms. We cache the output to a file
-  ;; and only run the shell if the cache doesn't exist. Delete ~/.emacs.d/.exec-path-cache to refresh.
-  (let ((cache-file (expand-file-name ".exec-path-cache" user-emacs-directory))
+  ;; and only run the shell if the cache doesn't exist. Delete cache/exec-path-cache to refresh.
+  (let ((cache-file (expand-file-name "exec-path-cache" user-emacs-cache-directory))
         (success nil))
     ;; Ensure cache file exists and is not empty before reading
     (when (and (file-exists-p cache-file)
@@ -180,7 +172,7 @@ editor's theme background:
 #+BEGIN_SRC emacs-lisp
 (when (eq system-type 'darwin)
   (add-to-list 'default-frame-alist '(ns-transparent-titlebar . t))
-  (add-to-list 'default-frame-alist '(ns-appearance . 'dark))
+  (add-to-list 'default-frame-alist '(ns-appearance . dark))
 
   ;; Fix Emacs 31+ frame-creation deadlocks on modern macOS
   (setq ns-use-proxy-icon nil)
@@ -195,7 +187,7 @@ editor's theme background:
       (if (and (featurep 'server) (boundp 'server-process) server-process)
           (ns-do-hide-emacs)
         (save-buffers-kill-emacs))))
-  (define-key special-event-map [delete-frame] #'my/safe-delete-frame))
+  (keymap-set special-event-map "<delete-frame>" #'my/safe-delete-frame))
 #+END_SRC
 
 ** Subprocess Performance (PTY vs Pipe)

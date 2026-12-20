@@ -117,6 +117,8 @@ here to integrate with Vertico for sorting, while leaving filtering to Orderless
 #+BEGIN_SRC emacs-lisp
   (use-package prescient
     :ensure t
+    :custom
+    (prescient-save-file (expand-file-name "prescient-save.el" user-emacs-auto-directory))
     :config
     (prescient-persist-mode 1))
 

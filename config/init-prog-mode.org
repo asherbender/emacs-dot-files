@@ -51,9 +51,6 @@ rules are applied:
 ** Language server protocol
 
 #+BEGIN_SRC emacs-lisp
-;; Increase IPC read buffer for large LSP JSON payloads.
-(setq read-process-output-max (* 1024 1024))
-
 (use-package eglot
   ;; Use the built-in version of Eglot for Emacs 29+ to avoid jsonrpc conflicts
   :ensure nil
