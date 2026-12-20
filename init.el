@@ -1,7 +1,7 @@
 ;; init.el --- Initialization file. -*- lexical-binding: t; -*-
 
-(when (< emacs-major-version 29)
-  (error "Configuration relies on Emacs 29. Detected version %s" emacs-major-version)
+(when (< emacs-major-version 30)
+  (error "Configuration relies on Emacs 30. Detected version %s" emacs-major-version)
 )
 
 ;; Set location for the asynchronous native compilation *.eln files. See:

@@ -170,12 +170,7 @@ The `which-key' mode displays the key bindings following your currently entered
 incomplete command (a prefix) in a popup.
 
 #+BEGIN_SRC emacs-lisp
-  (use-package which-key
-    :ensure t
-    :commands (which-key-mode)
-    :init
-    (add-hook 'first-input-hook #'which-key-mode)
-  )
+  (add-hook 'first-input-hook #'which-key-mode)
 #+END_SRC
 
 ** Emacs Server (for emacsclient)
