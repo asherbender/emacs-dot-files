@@ -101,6 +101,8 @@ to be highly flexible, extendable and modular. [[[https://github.com/minad/verti
     (vertico-mouse-mode)
     :custom
     (vertico-cycle t) ;; Allow cycling through candidates
+    ;; Hide commands in M-x that do not apply to the current mode.
+    (read-extended-command-predicate #'command-completion-default-include-p)
   )
 #+END_SRC
 

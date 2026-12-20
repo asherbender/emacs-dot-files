@@ -41,6 +41,18 @@ counterpart of the Vertico minibuffer UI. [[[https://github.com/minad/corfu][sou
   )
 #+END_SRC
 
+** Inline completion preview
+
+Built-in Emacs 30 inline ghost-text completion preview at point.
+
+#+BEGIN_SRC emacs-lisp
+  (use-package completion-preview
+    :ensure nil
+    :init
+    (global-completion-preview-mode 1)
+  )
+#+END_SRC
+
 ** Buffer completion commands
 
 #+BEGIN_QUOTE

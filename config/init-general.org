@@ -68,11 +68,10 @@ Dired synchronised with changes on the disk.
 
 ** User interface
 
-Define column and tab widths.
+Define default column width.
 
 #+BEGIN_SRC emacs-lisp
-  (defconst default-column-width   80)
-  (defconst default-code-tab-width 4 )
+  (defconst default-column-width 80)
 #+END_SRC
 
 Inhibits the startup screen.
