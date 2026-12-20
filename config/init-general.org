@@ -81,14 +81,17 @@ Inhibits the startup screen.
   (setq inhibit-startup-screen t)
 #+END_SRC
 
-Do not show tool-bar or scroll-bar on window systems.
+Disable the menu-bar in terminal frames while keeping it enabled in GUI frames
+(tool-bar and scroll-bar are disabled early in =early-init.el=).
 #+BEGIN_SRC emacs-lisp
-  (when window-system
-    (tooltip-mode     1)
-    (tool-bar-mode   -1)
-    (menu-bar-mode    1)
-    (scroll-bar-mode -1)
+  (unless (or (display-graphic-p) (daemonp))
+    (menu-bar-mode -1)
   )
+
+  (add-hook 'after-make-frame-functions
+            (lambda (frame)
+              (set-frame-parameter frame 'menu-bar-lines
+                                   (if (display-graphic-p frame) 1 0))))
 #+END_SRC
 
 Alias yes-or-no questions to y-or-n
@@ -152,16 +155,13 @@ Scroll the buffer with several lines of padding around the cursor.  This keep
 lines of context around the cursor visible during scrolling.
 
 #+BEGIN_SRC emacs-lisp
-  ;; Scroll- text pixel-by-pixel.
-  (setq pixel-scroll-mode t)
-
   ;; Number of lines of margin at the top and bottom of a window.  Trigger
   ;; automatic scrolling whenever point gets within this many lines of the top or
   ;; bottom of the window.
   (setq scroll-margin 0)
 
   ;; Allow pixel scrolling according to the turning of the mouse wheel.
-  (setq pixel-scroll-precision-mode t)
+  (pixel-scroll-precision-mode 1)
 #+END_SRC
 
 ** Key binding help

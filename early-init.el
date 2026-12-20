@@ -135,13 +135,10 @@
 ;; Disable UI elements early to reduce load time and prevent flashing.
 ;; Modifying default-frame-alist prevents them from being created in the first
 ;; place.
-(push '(menu-bar-lines . 0) default-frame-alist)
 (push '(tool-bar-lines . 0) default-frame-alist)
 (push '(vertical-scroll-bars . nil) default-frame-alist)
-(menu-bar-mode -1)
 (tool-bar-mode -1)
 (scroll-bar-mode -1)
-(tooltip-mode -1)
 
 ;; Disable implied frame resizing for simpler rendering. See:
 ;;

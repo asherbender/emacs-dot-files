@@ -5,18 +5,13 @@ By default the command to exit Emacs temporarily is "C-z". Rebind
 "C-x C-z" instead. Note that in the most common shells, the 'fg'
 command or '%emacs' will resume Emacs.
 #+BEGIN_SRC emacs-lisp
-(define-key global-map "\C-z" 'undo)
+(keymap-global-set "C-z" #'undo)
 #+END_SRC
 
-By default the 'goto' command is bound to "M-g g".
-#+BEGIN_SRC emacs-lisp
-(define-key global-map "\M-g" 'goto-line)
-#+END_SRC
-
-By default the 'toggle-input-method' is bound to "M-\". Complement the
+By default the 'toggle-input-method' is bound to "C-\". Complement the
 'delete-horizontal-space' function with 'just-one-space'.
 #+BEGIN_SRC emacs-lisp
-(global-set-key (kbd "C-\\") 'just-one-space)
+(keymap-global-set "C-\\" #'just-one-space)
 #+END_SRC
 
 Allow faster access to register commands with less awkward key
@@ -33,6 +28,10 @@ NOTE: the default register commands have not been tampered with:
   (message "Setting jump point")
   (point-to-register ?h)
 )
-(global-set-key (kbd "C-x ,") 'set-jump-register-here)
-(global-set-key (kbd "C-x .") '(lambda() (interactive) (jump-to-register  ?h)))
+(defun jump-to-jump-register ()
+  (interactive)
+  (jump-to-register ?h)
+)
+(keymap-global-set "C-x ," #'set-jump-register-here)
+(keymap-global-set "C-x ." #'jump-to-jump-register)
 #+END_SRC

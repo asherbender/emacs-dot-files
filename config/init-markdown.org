@@ -1,4 +1,4 @@
-* Docker
+* Markdown
 
 Major mode for editing ~Markdown~ formatted text. See the [[https://jblevins.org/projects/markdown-mode/][project]] for more
 information.

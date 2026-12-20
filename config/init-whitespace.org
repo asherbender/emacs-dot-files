@@ -9,7 +9,7 @@
 
 #+BEGIN_SRC emacs-lisp
 (setq-default fill-column 80)
-(setq-default default-tab-width 2)
+(setq-default tab-width 2)
 (setq-default indent-tabs-mode nil)
 #+END_SRC
 
