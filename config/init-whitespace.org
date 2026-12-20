@@ -31,37 +31,31 @@ Specify which kind of blank is visualized:
 
 #+BEGIN_SRC emacs-lisp
 (use-package whitespace
+  :ensure nil
   :diminish (global-whitespace-mode
              whitespace-mode
              whitespace-newline-mode)
 
   ;; Execute code before package is loaded.
   :init
-  (progn
+  ;; Specify whitespace to visualise.
+  (setq whitespace-style '(face
+                           empty
+                           tabs
+                           tab-mark
+                           trailing
+                           lines-tail))
 
-    ;; Specify whitespace to visualise.
-    (setq whitespace-style '(face
-                             empty
-                             tabs
-                             tab-mark
-                             trailing
-                             lines-tail))
-
-    ;; Exclude modes from whitespace visualisation.
-    (setq whitespace-global-modes '(not eshell-mode
-                                        shell-mode
-                                        dired-mode
-                                        org-mode)
-    )
-  )
+  ;; Exclude modes from whitespace visualisation.
+  (setq whitespace-global-modes '(not eshell-mode
+                                      shell-mode
+                                      dired-mode
+                                      org-mode))
 
   ;; Execute code after package is loaded.
   :config
-  (progn
-
-    ;; Delete all trailing whitespace across the current buffer before saving.
-    (add-hook 'before-save-hook 'delete-trailing-whitespace)
-  )
+  ;; Delete all trailing whitespace across the current buffer before saving.
+  (add-hook 'before-save-hook #'delete-trailing-whitespace)
 )
 #+END_SRC
 

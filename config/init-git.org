@@ -56,17 +56,14 @@ documentation]]:
     :group 'user-emacs-auto
     :type 'directory)
 
-  (customize-set-variable
-    'transient-levels-file
-    (concat user-emacs-auto-transient "levels.el"))
+  (setopt transient-levels-file
+          (concat user-emacs-auto-transient "levels.el"))
 
-  (customize-set-variable
-    'transient-values-file
-    (concat user-emacs-auto-transient "values.el"))
+  (setopt transient-values-file
+          (concat user-emacs-auto-transient "values.el"))
 
-  (customize-set-variable
-    'transient-history-file
-    (concat user-emacs-auto-transient "history.el"))
+  (setopt transient-history-file
+          (concat user-emacs-auto-transient "history.el"))
 )
 #+END_SRC
 
@@ -77,14 +74,11 @@ documentation]]:
   :ensure t
   :defer t
   :config
-  (progn
+  ;; Maximum length of summary line.
+  (setq git-commit-summary-max-length 50)
 
-    ;; Maximum length of summary line.
-    (setq git-commit-summary-max-length 50)
-
-    ;; Wrap text to 72 characters.
-    (setq git-commit-fill-column 72)
-  )
+  ;; Wrap text to 72 characters.
+  (setq git-commit-fill-column 72)
 )
 #+END_SRC
 

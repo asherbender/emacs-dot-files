@@ -284,7 +284,7 @@
 (setq initial-scratch-message nil)
 
 ;; Make the initial buffer load faster by setting its mode to fundamental-mode
-(customize-set-variable 'initial-major-mode 'fundamental-mode)
+(setopt initial-major-mode 'fundamental-mode)
 
 
 ;; -----------------------------------------------------------------------------

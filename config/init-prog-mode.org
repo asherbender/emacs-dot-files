@@ -12,13 +12,17 @@ Configure universal behaviour for programming modes.
 #+END_SRC
 
 
-** Flycheck
+** Flymake
 
-On-the-fly syntax checking via [[https://www.flycheck.org/en/latest/][Flycheck]]:
+On-the-fly syntax checking via built-in Flymake (used natively by Eglot):
 
 #+BEGIN_SRC emacs-lisp
-(use-package flycheck
-  :ensure t
+(use-package flymake
+  :ensure nil
+  :hook (prog-mode . flymake-mode)
+  :bind (:map flymake-mode-map
+              ("M-n" . flymake-goto-next-error)
+              ("M-p" . flymake-goto-prev-error))
 )
 #+END_SRC
 
@@ -47,8 +51,13 @@ rules are applied:
 ** Language server protocol
 
 #+BEGIN_SRC emacs-lisp
+;; Increase IPC read buffer for large LSP JSON payloads.
+(setq read-process-output-max (* 1024 1024))
+
 (use-package eglot
   ;; Use the built-in version of Eglot for Emacs 29+ to avoid jsonrpc conflicts
   :ensure nil
+  :custom
+  (eglot-events-buffer-config '(:size 0 :format full))
 )
 #+END_SRC

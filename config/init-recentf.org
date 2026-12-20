@@ -6,21 +6,18 @@ Maintain a list of recently opened files with [[https://www.gnu.org/software/ema
   (recentf-mode 1)
 
   ;; Set location of the recent file list.
-  (customize-set-variable
-   'recentf-save-file
-   (concat user-emacs-auto-directory "recentf")
-  )
+  (setopt recentf-save-file (concat user-emacs-auto-directory "recentf"))
 #+END_SRC
 
 Customise behaviour.
 
 #+BEGIN_SRC emacs-lisp
 ;; Set maximum number of items in the recentf menu.
-(customize-set-variable 'recentf-max-menu-items  25)
+(setopt recentf-max-menu-items 25)
 
 ;; Set maximum number of items of the recent list that will be saved.
-(customize-set-variable 'recentf-max-saved-items 100)
+(setopt recentf-max-saved-items 100)
 
 ;; Save recent files every 5 minutes.
-(run-at-time nil (* 5 60) 'recentf-save-list)
+(run-at-time nil (* 5 60) #'recentf-save-list)
 #+END_SRC

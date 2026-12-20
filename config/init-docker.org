@@ -1,9 +1,10 @@
 * Docker
 
-~Dockerfile~ syntax highlighting. See the [[https://github.com/spotify/dockerfile-mode][repository]] for more information.
+~Dockerfile~ syntax highlighting via built-in =dockerfile-ts-mode=.
 
 #+BEGIN_SRC emacs-lisp
-(use-package dockerfile-mode
-  :ensure t
+(use-package dockerfile-ts-mode
+  :ensure nil
+  :defer t
 )
 #+END_SRC

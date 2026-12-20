@@ -28,23 +28,26 @@ it difficult to modify the behaviour of ispell-word in an elegant way
 (e.g. using hooks).
 
 #+BEGIN_SRC emacs-lisp
-(defvar ispell-last-key (kbd ","))
-(defvar ispell-next-key (kbd "."))
+(defvar ispell-last-key ",")
+(defvar ispell-next-key ".")
 
-(defun ispell-cancel-and-correct-last (arg)
+(defun ispell-cancel-and-correct-last (_arg)
   (flyspell-check-last)
   (kbd "C-g")
 )
 
-(defun ispell-cancel-and-correct-next (arg)
+(defun ispell-cancel-and-correct-next (_arg)
   (flyspell-check-next)
   (kbd "C-g")
 )
 
-(defadvice ispell-word (before ispell-word-before activate)
-  (define-key local-function-key-map ispell-last-key 'ispell-cancel-and-correct-last)
-  (define-key local-function-key-map ispell-next-key 'ispell-cancel-and-correct-next)
+(defun ispell-word--bind-navigation-keys (&rest _)
+  "Bind quick error-navigation keys while `ispell-word' is active."
+  (keymap-set local-function-key-map ispell-last-key #'ispell-cancel-and-correct-last)
+  (keymap-set local-function-key-map ispell-next-key #'ispell-cancel-and-correct-next)
 )
+
+(advice-add 'ispell-word :before #'ispell-word--bind-navigation-keys)
 
 (defun flyspell-check-last ()
   "Move to the previous error and display corrections."
@@ -70,29 +73,26 @@ it difficult to modify the behaviour of ispell-word in an elegant way
 
 #+BEGIN_SRC emacs-lisp
 (use-package flyspell
+  :ensure nil
 
   ;; Execute code before package is loaded.
   :init
-  (progn
-    (setq flyspell-issue-message-flag nil
-          flyspell-issue-welcome-flag nil)
-    (if ispell-program-name
-        (progn
-          (add-hook 'text-mode-hook 'flyspell-mode)
-          (add-hook 'prog-mode-hook 'flyspell-prog-mode))
-      (message "No spell checker found. Flyspell mode disabled."))
-  )
+  (setq flyspell-issue-message-flag nil
+        flyspell-issue-welcome-flag nil)
+  (if ispell-program-name
+      (progn
+        (add-hook 'text-mode-hook #'flyspell-mode)
+        (add-hook 'prog-mode-hook #'flyspell-prog-mode))
+    (message "No spell checker found. Flyspell mode disabled."))
 
   ;; Execute code after package is loaded.
   :config
-  (progn
-    ;; Correct errors with the right mouse button (rather than the middle).
-    (define-key flyspell-mouse-map [down-mouse-3] 'flyspell-correct-word)
-    (define-key flyspell-mouse-map [mouse-3]      'undefined)
+  ;; Correct errors with the right mouse button (rather than the middle).
+  (keymap-set flyspell-mouse-map "<down-mouse-3>" #'flyspell-correct-word)
+  (keymap-set flyspell-mouse-map "<mouse-3>"      #'undefined)
 
-    ;; Bind ispell-word and flyspell-goto-next-error to less awkward keys
-    (define-key flyspell-mode-map (kbd "C-c ,") 'flyspell-check-last)
-    (define-key flyspell-mode-map (kbd "C-c .") 'flyspell-check-next)
-  )
+  ;; Bind ispell-word and flyspell-goto-next-error to less awkward keys
+  (keymap-set flyspell-mode-map "C-c ," #'flyspell-check-last)
+  (keymap-set flyspell-mode-map "C-c ." #'flyspell-check-next)
 )
 #+END_SRC

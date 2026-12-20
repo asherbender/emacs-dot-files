@@ -1,39 +1,18 @@
 * Python
 
+Use built-in =python-ts-mode= with =eglot= and built-in =flymake= (Emacs's
+default Eglot Python discovery automatically picks =basedpyright-langserver=,
+=pyright-langserver=, =ruff server=, =pylsp=, etc.).
+
 #+BEGIN_SRC emacs-lisp
 (use-package python
-    :mode ("\\.py\\'" . python-ts-mode)
-    :hook ((python-mode . eglot-ensure)
-           (python-ts-mode . eglot-ensure))
-    :config
-    ;; Eglot server configuration
-    (with-eval-after-load 'eglot
-      (add-to-list 'eglot-server-programs
-                   '((python-mode python-ts-mode) . ("pyright-langserver" "--stdio"))
-      )
-
-    )
-
-    ;; Enable Flycheck for Python modes.
-    (add-hook 'python-mode-hook 'flycheck-mode)
-    (add-hook 'python-ts-mode-hook 'flycheck-mode)
-
-    ;; Add Flake8 to Flycheck.
-    (setq flycheck-python-flake8-executable "flake8")
-    (setq-default flycheck-flake8-maximum-line-length 80)
-
-    ;; Add Pylint to Flycheck.
-    (setq flycheck-python-pylint-executable "pylint")
-    (add-to-list 'flycheck-checkers 'python-pylint)
-
-    ;; Set Linters
-    (setq flycheck-checkers '(python-flake8 python-pylint))
-
-    (setq flycheck-highlighting-mode 'lines)
-    (setq flycheck-indication-mode 'left-fringe)
-
-    ;; Ensure Tree-sitter knows how to map `python-ts-mode` to the `python`
-    ;; grammar.
-    (add-to-list 'major-mode-remap-alist '(python-mode . python-ts-mode))
+  :ensure nil
+  :mode ("\\.py\\'" . python-ts-mode)
+  :hook ((python-mode . eglot-ensure)
+         (python-ts-mode . eglot-ensure))
+  :config
+  ;; Ensure Tree-sitter knows how to map `python-ts-mode' to the `python'
+  ;; grammar.
+  (add-to-list 'major-mode-remap-alist '(python-mode . python-ts-mode))
 )
 #+END_SRC

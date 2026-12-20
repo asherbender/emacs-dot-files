@@ -63,15 +63,10 @@
 ;; Initialize the package system
 (package-initialize)
 
-;; Bootstrap `use-package` if it's not installed
-(unless (package-installed-p 'use-package)
-  (package-refresh-contents)
-  (package-install 'use-package))
-
 ;; Always ensure packages are installed if missing.
-(setq use-package-always-ensure t)
+(setopt use-package-always-ensure t)
 
-;; Load `use-package` for configuring packages.
+;; Load built-in `use-package` for configuring packages.
 (require 'use-package)
 
 ;; Use `diminish` and `bind-key` for cleaner mode lines and keybinding
@@ -91,25 +86,41 @@
 ;; Define location of configuration directory.
 (defconst config-directory (concat user-emacs-directory "config/"))
 
-;; Define loading function used in `readme.org`.
+;; Define loading helper that avoids loading Org unless a .org file needs tangling.
+(defvar load-configuration-verbose t
+  "When non-nil, emit configuration load messages.")
+
+(defun load-literate-file (org-file)
+  "Load tangled .el for ORG-FILE, tangling with Org only if missing or stale."
+  (let* ((abs-org (expand-file-name org-file))
+         (el-file (concat (file-name-sans-extension abs-org) ".el")))
+    (if (and (file-exists-p el-file)
+             (not (file-newer-than-file-p abs-org el-file)))
+        (load el-file nil (not load-configuration-verbose))
+      (require 'org)
+      (if load-configuration-verbose
+          (org-babel-load-file abs-org)
+        (let ((message-log-max nil))
+          (org-babel-load-file abs-org))))))
+
+;; Define loading function used in `README.org`.
 (defun load-org-config (file)
-  "Load org-babel configuration files."
-  (setq load-start-time (current-time))
+  "Load org-babel configuration FILE from `config-directory'."
+  (let ((load-start-time (current-time)))
+    (load-literate-file (expand-file-name file config-directory))
+    (let ((elapsed (float-time (time-subtract (current-time) load-start-time))))
+      (message "Loaded: %s (%.3fs)" file elapsed))))
 
-  ;; Set to 't' to output org-babel-load-file messages to the *Messages*
-  ;; buffer. Set 'nil' to suppress output.
-  (defvar load-configuration-verbose t)
-  (if load-configuration-verbose
-    (org-babel-load-file (expand-file-name file config-directory))
-    (let ((message-log-max nil))
-      (org-babel-load-file (expand-file-name file config-directory))
-    )
-  )
+;; Automatically tangle literate config files when saved inside `user-emacs-directory'.
+(defun tangle-config-on-save ()
+  "Tangle current Org buffer on save if it belongs to `user-emacs-directory'."
+  (when (and buffer-file-name
+             (file-in-directory-p buffer-file-name user-emacs-directory))
+    (org-babel-tangle)))
 
-  (let ((elapsed (float-time (time-subtract (current-time) load-start-time))))
-       (message "Loaded: %s (%.3fs)" file elapsed)
-  )
-)
+(add-hook 'org-mode-hook
+          (lambda ()
+            (add-hook 'after-save-hook #'tangle-config-on-save nil t)))
 
 (defun reload-configuration ()
   "Reload the Emacs configuration file."
@@ -129,9 +140,8 @@
                   (insert ";; -*- lexical-binding: t; -*-\n")
                   (save-buffer))))))
 
-;; Load the configuration.
-(require 'org)
-(org-babel-load-file (concat user-emacs-directory "README.org"))
+;; Load the configuration without loading Org unless README.el is missing/stale.
+(load-literate-file (concat user-emacs-directory "README.org"))
 
 ;;------------------------------------------------------------------------------
 ;;                             Exit initialisation

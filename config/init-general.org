@@ -48,7 +48,7 @@ useful information.
 Move the location used for storing customisation information to a separate
 file. This will stop Emacs from appending data to [[https://github.com/asherbender/emacs-dot-files/blob/master/init.el][init.el]].
 #+BEGIN_SRC emacs-lisp
-  (defconst custom-file (expand-file-name "custom.el" user-emacs-directory))
+  (setopt custom-file (expand-file-name "custom.el" user-emacs-directory))
 #+END_SRC
 
 ** Auto-reverts

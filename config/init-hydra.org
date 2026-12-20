@@ -7,9 +7,7 @@ Allow related commands to be grouped into [[https://github.com/abo-abo/hydra][hy
 
   ;; Execute code after package is loaded.
   :config
-  (progn
-    (hydra-add-font-lock)
-  )
+  (hydra-add-font-lock)
 )
 #+END_SRC
 
