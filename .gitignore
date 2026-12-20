@@ -2,4 +2,7 @@ auto/
 cache/
 config/*.el
 session.*
+tramp
+transient/
+tree-sitter/
 README.el
